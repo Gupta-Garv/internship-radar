@@ -26956,5 +26956,17 @@
     "company": "Senior Associate, HR Operations",
     "title": "Senior Associate, HR Operations",
     "score": 97
+  },
+  "0e957417fa0be75e36a5b5cbb39c5975": {
+    "first_seen": "2026-12-07T16:35:16.969547",
+    "company": "Stripe",
+    "title": "Operations Associate, Financial Crimes (AML Investigations)",
+    "score": 99
+  },
+  "cb7044c6792600d7c10945900c354f43": {
+    "first_seen": "2026-12-07T16:35:16.969547",
+    "company": "Vedantu",
+    "title": "Growth and Operations Intern",
+    "score": 93
   }
 }
