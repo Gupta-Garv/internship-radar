@@ -802,8 +802,20 @@ def classify_batch_with_nim(batch_items, allow_split_retry=True):
 def sync_x_hackathons_to_main(x_items):
     """Inject X-discovered hackathons & bounties into hackathons.json & hackathons_data.js with distinct X styling."""
     existing = load_json(HACKATHONS_JSON, [])
-    # Remove stale previously synced X items so fresh X items stay clean
-    non_x = [h for h in existing if not h.get("is_from_x")]
+    # Remove stale/expired/previously synced X items and keep only non-expired main items
+    non_x = []
+    for h in existing:
+        if h.get("is_from_x"):
+            continue
+        d_iso = h.get("deadline_iso", "")
+        if d_iso:
+            try:
+                dt = datetime.fromisoformat(d_iso.replace("Z", "+00:00"))
+                if dt <= datetime.now(timezone.utc):
+                    continue
+            except Exception:
+                pass
+        non_x.append(h)
     existing_urls = {h.get("url", "").lower().rstrip("/") for h in non_x}
 
     synced_x_hacks = []
@@ -822,11 +834,11 @@ def sync_x_hackathons_to_main(x_items):
         badge = item.get("value_badge") or "X Live Prize"
         prize_type = "cash"
         lower_b = f"{badge} {item.get('summary', '')}".lower()
-        if any(w in lower_b for w in ("macbook", "iphone", "quest", "gpu", "hardware", "ipad")):
+        if any(w in lower_b for w in ("macbook", "iphone", "quest", "gpu", "hardware", "ipad", "ps5", "mac studio")):
             prize_type = "gadgets"
         elif any(w in lower_b for w in ("claude", "cursor", "credits", "pro", "api", "subscription")):
             prize_type = "ai_subs"
-        elif any(w in lower_b for w in ("yc", "internship", "fast-track", "interview", "fellowship")):
+        elif any(w in lower_b for w in ("yc", "internship", "fast-track", "interview", "fellowship", "mwc")):
             prize_type = "fast_track"
 
         synced_x_hacks.append({
@@ -847,14 +859,10 @@ def sync_x_hackathons_to_main(x_items):
             "deadline_display": item.get("deadline_display", "Check X Post"),
             "brief": item.get("summary", ""),
             "recommended_stack": "Cursor + Claude / Gemini + Next.js",
-            "vibe_coder_score": "𝕏 Early Discovery",
+            "vibe_coder_score": "95% Vibe Coder Fit (X Early Signal)",
             "eligibility": item.get("eligibility", "India & Global"),
             "tags": ["X Exclusive", "Early Signal"] + (["Vibe Bounty"] if item.get("category") == "vibe_bounties" else ["Hackathon"]),
-            "strategy": {
-                "winning_angle": f"Spotted early via {item.get('source_label', 'X')}. Move fast while submission volume is still low.",
-                "idea": item.get("summary", ""),
-                "scaffold_prompt": f"Build a clean, demo-ready MVP for: {item['headline']}. Context: {item.get('summary', '')}"
-            }
+            "strategy": f"Spotted early via {item.get('source_label', 'X')}. Move fast while submission volume is still low. {item.get('summary', '')}"
         })
 
     merged = synced_x_hacks + non_x

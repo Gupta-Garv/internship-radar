@@ -2941,7 +2941,13 @@ Databricks moves with that same builder velocity at global scale. I&#39;d love t
       const visaCount = allJobs.filter(j => j.visa_info && j.visa_info.is_sponsored).length;
       const pipelineCount = Object.keys(userStatus).filter(id => userStatus[id] && userStatus[id] !== 'untracked' && userStatus[id] !== 'trashed').length;
       const trashedCount = Object.keys(userStatus).filter(id => userStatus[id] === 'trashed').length;
-      const hackCount = allHackathons.length;
+      const activeHacks = allHackathons.filter(h => !h.deadline_iso || new Date(h.deadline_iso).getTime() > Date.now());
+      const hackCount = activeHacks.length;
+      const hackCapTotal = activeHacks.reduce((acc, h) => acc + (h.prize_usd || 0), 0);
+      const metricHacks = document.getElementById('metric-hackathons');
+      if (metricHacks) {
+        metricHacks.innerText = hackCapTotal >= 1000000 ? `$${(hackCapTotal / 1000000).toFixed(2)}M` : `$${Math.round(hackCapTotal / 1000)}k`;
+      }
 
       const metricTotal = document.getElementById('metric-total');
       if (metricTotal) metricTotal.innerText = untracked;
@@ -3852,6 +3858,9 @@ STRICT HUMAN OPERATOR VOICE RULES (IMMUTABLE):
       const searchVal = (document.getElementById('hackathon-search-input')?.value || '').toLowerCase().trim();
 
       let filtered = allHackathons.filter(h => {
+        if (h.deadline_iso && new Date(h.deadline_iso).getTime() <= Date.now()) {
+          return false;
+        }
         const matchSearch = !searchVal ||
           h.title.toLowerCase().includes(searchVal) ||
           h.organizer.toLowerCase().includes(searchVal) ||
@@ -3874,29 +3883,18 @@ STRICT HUMAN OPERATOR VOICE RULES (IMMUTABLE):
         }
 
         let matchPlatform = true;
+        const pLow = (h.platform || '').toLowerCase();
+        const oLow = (h.organizer || '').toLowerCase();
         if (currentHackPlatform === 'x_live') {
           matchPlatform = Boolean(h.is_from_x);
         } else if (currentHackPlatform === 'devpost') {
-          matchPlatform = h.platform.toLowerCase().includes('devpost');
+          matchPlatform = pLow.includes('devpost');
         } else if (currentHackPlatform === 'flagship') {
-          matchPlatform = h.platform.toLowerCase().includes('google') ||
-            h.platform.toLowerCase().includes('apple') ||
-            h.platform.toLowerCase().includes('meta') ||
-            h.platform.toLowerCase().includes('cloudflare') ||
-            h.organizer.toLowerCase().includes('aws') ||
-            h.organizer.toLowerCase().includes('nvidia');
+          matchPlatform = ['google', 'apple', 'meta', 'cloudflare', 'microsoft', 'aws', 'amazon', 'nvidia', 'bytedance', 'pico', 'atlassian', 'twilio', 'ey', 'cognizant', 'iqoo', 'kaggle'].some(k => pLow.includes(k) || oLow.includes(k));
         } else if (currentHackPlatform === 'ailabs') {
-          matchPlatform = h.platform.toLowerCase().includes('anthropic') ||
-            h.platform.toLowerCase().includes('cursor') ||
-            h.platform.toLowerCase().includes('openai') ||
-            h.organizer.toLowerCase().includes('mistral') ||
-            h.organizer.toLowerCase().includes('elevenlabs') ||
-            h.organizer.toLowerCase().includes('y combinator');
+          matchPlatform = ['anthropic', 'cursor', 'openai', 'mistral', 'elevenlabs', 'y combinator', 'fireworks', 'higgsfield', 'gray swan', 'grayswan', 'chroma', 'hack-nation', 'starfield', 'yugabyte', 'archil', 'sglang', 'sign-speak', 'parsewave', 'openui', 'burnthechat', 'hackerearth', 'frontieor', 'frontieror'].some(k => pLow.includes(k) || oLow.includes(k));
         } else if (currentHackPlatform === 'web3') {
-          matchPlatform = h.platform.toLowerCase().includes('dora') ||
-            h.platform.toLowerCase().includes('solana') ||
-            h.platform.toLowerCase().includes('supabase') ||
-            h.platform.toLowerCase().includes('contra') ||
+          matchPlatform = ['dora', 'solana', 'superteam', 'supabase', 'contra', 'pi network', 'bittensor', 'hackquest', 'hackernoon', 'stellar', 'gno', 'unstop', 'zindi'].some(k => pLow.includes(k) || oLow.includes(k)) ||
             (h.tags && h.tags.some(t => t.toLowerCase().includes('web3')));
         }
 
