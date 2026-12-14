@@ -1138,7 +1138,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 4px 8px;
       background: rgba(15, 23, 42, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 10px;
@@ -1147,6 +1148,8 @@
       font-family: var(--font-mono);
       box-sizing: border-box;
       width: 100%;
+      max-width: 100%;
+      overflow: hidden;
       transition: all 0.2s ease;
     }
 
@@ -1198,10 +1201,13 @@
     }
 
     .hackathon-countdown-pill .deadline-note {
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--text-dim);
-      white-space: nowrap;
-      flex-shrink: 0;
+      white-space: normal;
+      word-break: break-word;
+      min-width: 0;
+      flex: 1 1 140px;
+      line-height: 1.3;
       text-align: right;
     }
 
@@ -2790,6 +2796,7 @@ Databricks moves with that same builder velocity at global scale. I&#39;d love t
     let currentXSubMoney = 'money_all';
     let currentXSort = 'newest';
     let trashedXIds = JSON.parse(localStorage.getItem('garv_trashed_x_ids') || '[]');
+    let trashedHackIds = JSON.parse(localStorage.getItem('garv_trashed_hack_ids') || '[]');
     let userStatus = JSON.parse(localStorage.getItem('garv_job_status') || '{}');
     let currentActiveJobId = null;
 
@@ -2941,7 +2948,7 @@ Databricks moves with that same builder velocity at global scale. I&#39;d love t
       const visaCount = allJobs.filter(j => j.visa_info && j.visa_info.is_sponsored).length;
       const pipelineCount = Object.keys(userStatus).filter(id => userStatus[id] && userStatus[id] !== 'untracked' && userStatus[id] !== 'trashed').length;
       const trashedCount = Object.keys(userStatus).filter(id => userStatus[id] === 'trashed').length;
-      const activeHacks = allHackathons.filter(h => !h.deadline_iso || new Date(h.deadline_iso).getTime() > Date.now());
+      const activeHacks = allHackathons.filter(h => !trashedHackIds.includes(h.id) && (!h.deadline_iso || new Date(h.deadline_iso).getTime() > Date.now()));
       const hackCount = activeHacks.length;
       const hackCapTotal = activeHacks.reduce((acc, h) => acc + (h.prize_usd || 0), 0);
       const metricHacks = document.getElementById('metric-hackathons');
@@ -2970,7 +2977,7 @@ Databricks moves with that same builder velocity at global scale. I&#39;d love t
         dockXRadar.innerText = activeXCount;
       }
       const dockTrash = document.getElementById('dock-count-trash');
-      if (dockTrash) dockTrash.innerText = trashedCount;
+      if (dockTrash) dockTrash.innerText = trashedCount + trashedHackIds.length;
 
       const untrackedJobs = allJobs.filter(j => (!userStatus[j.id] || userStatus[j.id] === 'untracked') && isValidIndiaJob(j));
       const intlCount = untrackedJobs.filter(j => !isJobIndia(j)).length;
@@ -3858,6 +3865,9 @@ STRICT HUMAN OPERATOR VOICE RULES (IMMUTABLE):
       const searchVal = (document.getElementById('hackathon-search-input')?.value || '').toLowerCase().trim();
 
       let filtered = allHackathons.filter(h => {
+        if (trashedHackIds.includes(h.id)) {
+          return false;
+        }
         if (h.deadline_iso && new Date(h.deadline_iso).getTime() <= Date.now()) {
           return false;
         }
@@ -4067,6 +4077,9 @@ STRICT HUMAN OPERATOR VOICE RULES (IMMUTABLE):
                   💡 Vibe Strategy
                 </button>
                 ${xPostBtnHtml}
+                <button class="card-action-btn btn-trash" title="Trash hackathon (Too short timeline / Not interested)" onclick="event.stopPropagation(); trashHackathon('${h.id}');">
+                  🗑️
+                </button>
               </div>
               <a href="${escapeHtml(h.url)}" target="_blank" rel="noopener noreferrer" class="pill-cta-ink" style="padding:7px 16px; font-size:12px; font-weight:500; border-radius:999px; background:${isFromX ? '#38bdf8' : '#fff'}; color:#000; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
                 Register &amp; Submit ↗
@@ -4211,6 +4224,41 @@ Task:
         grants_credits: '🚀 Grant / Credits'
       };
       return map[cat] || '𝕏 Signal';
+    }
+
+    function trashHackathon(hackId) {
+      if (!trashedHackIds.includes(hackId)) {
+        trashedHackIds.push(hackId);
+        localStorage.setItem('garv_trashed_hack_ids', JSON.stringify(trashedHackIds));
+      }
+      const hObj = allHackathons.find(h => h.id === hackId);
+      if (hObj) {
+        let trashedHackRecords = JSON.parse(localStorage.getItem('garv_trashed_hack_records') || '{}');
+        trashedHackRecords[hackId] = {
+          ...hObj,
+          item_type: 'hackathon',
+          trashed_at: new Date().toISOString()
+        };
+        localStorage.setItem('garv_trashed_hack_records', JSON.stringify(trashedHackRecords));
+      }
+      renderHackathons();
+      updateLedgerMetrics();
+      if (document.getElementById('view-trash')?.classList.contains('active')) {
+        renderTrashCompartment();
+      }
+      showToast('🗑️ Hackathon moved to Trash');
+    }
+
+    function restoreHackathon(hackId) {
+      trashedHackIds = trashedHackIds.filter(id => id !== hackId);
+      localStorage.setItem('garv_trashed_hack_ids', JSON.stringify(trashedHackIds));
+      let trashedHackRecords = JSON.parse(localStorage.getItem('garv_trashed_hack_records') || '{}');
+      delete trashedHackRecords[hackId];
+      localStorage.setItem('garv_trashed_hack_records', JSON.stringify(trashedHackRecords));
+      renderHackathons();
+      updateLedgerMetrics();
+      renderTrashCompartment();
+      showToast('↩️ Restored hackathon to Arena');
     }
 
     function trashXSignal(itemId) {
@@ -4469,24 +4517,39 @@ Task:
       if (!trashedContainer) return;
 
       let trashedRecords = JSON.parse(localStorage.getItem('garv_trashed_records') || '{}');
+      let trashedHackRecords = JSON.parse(localStorage.getItem('garv_trashed_hack_records') || '{}');
 
       // Merge any jobs in allJobs marked as trashed in userStatus
       allJobs.forEach(j => {
         if (userStatus[j.id] === 'trashed' && !trashedRecords[j.id]) {
           trashedRecords[j.id] = {
             ...j,
+            item_type: 'job',
             trashed_at: new Date().toISOString()
           };
         }
       });
 
-      const allTrashed = Object.values(trashedRecords);
+      // Merge any hackathons in allHackathons marked in trashedHackIds
+      allHackathons.forEach(h => {
+        if (trashedHackIds.includes(h.id) && !trashedHackRecords[h.id]) {
+          trashedHackRecords[h.id] = {
+            ...h,
+            item_type: 'hackathon',
+            trashed_at: new Date().toISOString()
+          };
+        }
+      });
 
-      // Analyze detected patterns across all trashed
+      const allTrashedJobs = Object.values(trashedRecords);
+      const allTrashedHacks = Object.values(trashedHackRecords);
+      const allTrashed = [...allTrashedHacks, ...allTrashedJobs];
+
+      // Analyze detected patterns across trashed jobs
       const detectedPatterns = new CounterMap();
       let techFlaggedCount = 0;
 
-      allTrashed.forEach(j => {
+      allTrashedJobs.forEach(j => {
         const fullText = `${j.title} ${j.salary_raw || ''} ${j.category || ''} ${j.raw_department || ''}`.toLowerCase();
         let hasTech = false;
         TECHNICAL_LEARNING_INDICATORS.forEach(ind => {
@@ -4534,6 +4597,8 @@ Task:
       const filtered = allTrashed.filter(j => {
         if (!searchVal) return true;
         return (j.company || '').toLowerCase().includes(searchVal) ||
+               (j.organizer || '').toLowerCase().includes(searchVal) ||
+               (j.platform || '').toLowerCase().includes(searchVal) ||
                (j.title || '').toLowerCase().includes(searchVal) ||
                (j.category || '').toLowerCase().includes(searchVal);
       });
@@ -4552,6 +4617,56 @@ Task:
       }
 
       trashedContainer.innerHTML = filtered.map(j => {
+        if (j.item_type === 'hackathon') {
+          return `
+            <div class="card-tray-wrapper" style="opacity: 0.88; transition: opacity 0.2s;" onmouseenter="this.style.opacity='1'" onmouseleave="this.style.opacity='0.88'">
+              <div class="ledger-card" style="border: 1px solid rgba(244,63,94,0.18);">
+                <div>
+                  <div class="card-header-row">
+                    <div class="company-logo-well" style="border:1px solid rgba(244,63,94,0.2);">🏆</div>
+                    <div class="company-meta-col">
+                      <div class="company-name-text">${escapeHtml(j.organizer || 'Host')}</div>
+                      <div class="company-source-chip">${escapeHtml(j.platform || 'Hackathon')}</div>
+                    </div>
+                    <div class="card-badges-right">
+                      <span class="score-chip" style="background:rgba(244,63,94,0.12); color:#fb7185; border:1px solid rgba(244,63,94,0.3);">
+                        🚫 TRASHED HACKATHON
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="card-role-title" style="color:var(--text-primary);">${escapeHtml(j.title || 'Hackathon')}</div>
+
+                  <div class="tags-container">
+                    <span class="pixel-tag-chip">🏆 ${escapeHtml(j.prize_pool || 'Prize Pool')}</span>
+                    <span class="pixel-tag-chip">⏳ ${escapeHtml(j.deadline_display || 'Deadline')}</span>
+                  </div>
+
+                  <div style="margin-bottom:14px; padding:8px 10px; background:rgba(0,0,0,0.3); border-radius:8px; border-left:2px solid #fb7185;">
+                    <div style="font-family:var(--font-mono); font-size:10px; color:#fb7185; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:2px;">
+                      👤 Skipped Hackathon
+                    </div>
+                    <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">
+                      Dismissed from live Hackathon Arena (short timeline or skipped by operator).
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card-hairline-footer">
+                  <div class="card-footer-actions">
+                    <button class="card-action-btn" title="Restore to Hackathons Arena" onclick="event.stopPropagation(); restoreHackathon('${j.id}');">
+                      ↩️ Restore to Hackathons
+                    </button>
+                  </div>
+                  <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener noreferrer" class="pill-cta-ink" onclick="event.stopPropagation()" style="background:#262626; color:#fff; border:1px solid rgba(255,255,255,0.1);">
+                    View Page ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
         const fullText = `${j.title} ${j.salary_raw || ''} ${j.category || ''}`.toLowerCase();
         const matchedIndicators = TECHNICAL_LEARNING_INDICATORS.filter(ind => {
           if (ind === "c++" || ind === "cpp") return /\b(c\+\+|cpp)\b/.test(fullText);
@@ -4633,7 +4748,8 @@ Task:
 
     function restoreAllTrashed() {
       let trashedIds = Object.keys(userStatus).filter(id => userStatus[id] === 'trashed');
-      if (trashedIds.length === 0) {
+      const trashedHackCount = trashedHackIds.length;
+      if (trashedIds.length === 0 && trashedHackCount === 0) {
         showToast("Trash compartment is already empty");
         return;
       }
@@ -4642,10 +4758,16 @@ Task:
       });
       localStorage.setItem('garv_job_status', JSON.stringify(userStatus));
       localStorage.removeItem('garv_trashed_records');
+
+      trashedHackIds = [];
+      localStorage.setItem('garv_trashed_hack_ids', '[]');
+      localStorage.removeItem('garv_trashed_hack_records');
+
       updateLedgerMetrics();
       renderRadar();
+      renderHackathons();
       renderTrashCompartment();
-      showToast(`↩️ Restored ${trashedIds.length} listings back to Radar`);
+      showToast(`↩️ Restored ${trashedIds.length + trashedHackCount} listings back to Radar & Hackathons`);
     }
 
     document.getElementById('trash-search-input')?.addEventListener('input', renderTrashCompartment);
