@@ -18,6 +18,7 @@ from engine.notifier import process_alerts, send_macos_notification
 from engine.cv_generator import generate_tailored_cv, export_html_to_pdf
 from engine.qa_generator import generate_human_qa_answer
 from engine.hackathon_scout import scout_all_hackathons
+from engine.conference_scout import scout_all_conferences
 from engine.x_radar import run_x_radar
 
 CONFIG_FILE = os.path.join(BASE_DIR, "config", "companies.json")
@@ -58,6 +59,9 @@ def run_scan():
 
     print("🏆 Scouting active high-prize hackathons & developer challenges...")
     scouted_hacks = scout_all_hackathons()
+
+    print("🌍 Syncing fully-funded conferences & global summits...")
+    scouted_confs = scout_all_conferences()
 
     print("𝕏 Running Full-Hybrid X Intelligence & Live Signal Sweep...")
     run_x_radar(lane="fast")
@@ -252,9 +256,11 @@ if __name__ == "__main__":
         print("Sent test notification.")
     elif cmd == "hackathons":
         scout_all_hackathons()
+    elif cmd == "conferences":
+        scout_all_conferences()
     elif cmd in ["x-scan", "xradar"]:
         lane = "fast" if "--fast" in sys.argv else "full"
         run_x_radar(lane=lane)
     else:
-        print("Usage: python3 radar_runner.py [scan|x-scan|serve|cv|qa|hackathons|trash|test-alert]")
+        print("Usage: python3 radar_runner.py [scan|x-scan|serve|cv|qa|hackathons|conferences|trash|test-alert]")
 

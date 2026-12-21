@@ -1583,6 +1583,7 @@
       #view-radar,
       #view-pipeline,
       #view-hackathons,
+      #view-conferences,
       #view-xradar,
       #view-dna,
       #inspector-overlay,
@@ -1678,6 +1679,11 @@
           <span>🏆 Hackathons</span>
           <span class="dock-badge" id="dock-count-hackathons"
             style="background:rgba(251,191,36,0.18); color:#fbbf24;">16</span>
+        </button>
+        <button class="dock-pill" onclick="navigateLedger('conferences')">
+          <span>🌍 Conferences</span>
+          <span class="dock-badge" id="dock-count-conferences"
+            style="background:rgba(52,211,153,0.18); color:#34d399;">0</span>
         </button>
         <button class="dock-pill" onclick="navigateLedger('xradar')">
           <span>𝕏 Radar</span>
@@ -2385,6 +2391,87 @@ Databricks moves with that same builder velocity at global scale. I&#39;d love t
     </section>
 
     <!-- ==========================================================================
+       PAGE 4B: FULLY FUNDED CONFERENCES & SUMMITS (LIVE APPLICATIONS)
+       ========================================================================== -->
+    <section id="view-conferences" class="ledger-page-view">
+      <div style="margin-bottom:28px;">
+        <div class="trust-chip" style="margin-bottom:12px;">
+          <div class="trust-indicator" style="background:#34d399; box-shadow:0 0 10px rgba(52,211,153,0.6);"></div>
+          <span class="trust-text" style="color:#6ee7b7;">Verified Official Sponsors // 100% Free to Apply ($0 Fee) &bull; Flights + Stay + Visa Support</span>
+        </div>
+        <h2
+          style="font-size:32px; font-weight:450; letter-spacing:-0.04em; margin-bottom:10px; color:var(--text-primary);">
+          Conferences, <span class="pixel-phrase" style="color:#34d399;">fully funded</span>.
+        </h2>
+        <p style="color:var(--text-muted); font-size:15px; line-height:1.6; max-width:860px; margin-bottom:24px;">
+          <span style="color:var(--text-primary); font-weight:500;">Currently open fully-sponsored conferences, institutes, and summits vetted for Indian undergrads in AI, Business, Product &amp; Leadership.</span>
+          Every listing is <strong style="color:#34d399;">100% free to apply ($0 application fee)</strong> with verified direct organizer links covering <strong style="color:#fff;">flights, hotel stay, and official visa documentation</strong> abroad (or domestic travel &amp; stay in India). Pay-to-apply lottery youth summits are strictly filtered out.
+        </p>
+
+        <!-- Conferences Metric Bar -->
+        <div class="ledger-strip" style="margin-bottom:24px;">
+          <div class="ledger-stat">
+            <span class="stat-num" id="conf-stat-total" style="color:#34d399;">0</span>
+            <span class="stat-label">Open Conferences</span>
+          </div>
+          <div class="ledger-stat">
+            <span class="stat-num" id="conf-stat-abroad" style="color:#60a5fa;">0</span>
+            <span class="stat-label">🌍 Abroad (Flights + Visa)</span>
+          </div>
+          <div class="ledger-stat">
+            <span class="stat-num" id="conf-stat-india" style="color:#fbbf24;">0</span>
+            <span class="stat-label">🇮🇳 India (Travel + Stay)</span>
+          </div>
+          <div class="ledger-stat">
+            <span class="stat-num" id="conf-stat-urgent" style="color:#f87171;">0</span>
+            <span class="stat-label">Closing in &lt; 14 Days</span>
+          </div>
+          <div class="ledger-stat">
+            <span class="stat-num" style="color:#a78bfa;">$0</span>
+            <span class="stat-label">Application Fee Verified</span>
+          </div>
+        </div>
+
+        <!-- Filter & Search Tray for Conferences -->
+        <div class="filter-tray" style="margin-bottom:30px;">
+          <div class="search-row">
+            <input type="text" id="conference-search-input" class="search-box"
+              placeholder="Filter conferences by name, city, country, organizer, or perk (e.g. San Francisco, Germany, India, SAP, Visa, SEVIS, AI)...">
+          </div>
+
+          <!-- Sorting Controls -->
+          <div class="filter-group" id="conference-sorting">
+            <span class="filter-eyebrow" style="min-width:76px; display:inline-block;">Sort:</span>
+            <button class="pill-filter active" data-csort="urgent">⏳ Deadline Approaching</button>
+            <button class="pill-filter" data-csort="fit">⭐ Highest Profile Fit</button>
+          </div>
+
+          <!-- Region Filter -->
+          <div class="filter-group" id="conference-regions">
+            <span class="filter-eyebrow" style="min-width:76px; display:inline-block;">Region:</span>
+            <button class="pill-filter active" data-cregion="all">All Regions</button>
+            <button class="pill-filter" data-cregion="abroad">🌍 Abroad (Flights + Visa Support)</button>
+            <button class="pill-filter" data-cregion="india">🇮🇳 India (Travel + Stay)</button>
+          </div>
+
+          <!-- Field Filter -->
+          <div class="filter-group" id="conference-fields">
+            <span class="filter-eyebrow" style="min-width:76px; display:inline-block;">Field:</span>
+            <button class="pill-filter active" data-cfield="all">All Relevant Fields</button>
+            <button class="pill-filter" data-cfield="ai_tech">🤖 AI &amp; Tech Ecosystems</button>
+            <button class="pill-filter" data-cfield="business_startup">💼 Business, Strategy &amp; Commerce</button>
+            <button class="pill-filter" data-cfield="leadership_global">🌐 Global Leadership &amp; Policy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conferences Grid -->
+      <div class="catalog-grid" id="conferences-catalog-grid">
+        <!-- Populated dynamically by renderConferences() -->
+      </div>
+    </section>
+
+    <!-- ==========================================================================
        PAGE 5: X INTELLIGENCE RADAR (24/7 FULL-HYBRID SIGNAL ENGINE)
        ========================================================================== -->
     <section id="view-xradar" class="ledger-page-view">
@@ -2789,13 +2876,15 @@ Databricks moves with that same builder velocity at global scale. I&#39;d love t
     <span>✓</span> Copied to clipboard
   </div>
 
-  <!-- Jobs, Hackathons & X Radar Data -->
+  <!-- Jobs, Hackathons, Conferences & X Radar Data -->
   <script src="jobs_data.js"></script>
   <script src="hackathons_data.js"></script>
+  <script src="conferences_data.js"></script>
   <script src="x_radar_data.js"></script>
   <script>
     let allJobs = [];
     let allHackathons = [];
+    let allConferences = [];
     let allXSignals = [];
     let xRadarMeta = null;
     let currentRadarMarket = 'international';
@@ -2803,12 +2892,16 @@ Databricks moves with that same builder velocity at global scale. I&#39;d love t
     let currentHackTrack = 'all';
     let currentHackPlatform = 'all';
     let currentHackPrizeType = 'all';
+    let currentConfSort = 'urgent';
+    let currentConfRegion = 'all';
+    let currentConfField = 'all';
     let currentXCat = 'all';
     let currentXSubGaming = 'gaming_all';
     let currentXSubMoney = 'money_all';
     let currentXSort = 'newest';
     let trashedXIds = JSON.parse(localStorage.getItem('garv_trashed_x_ids') || '[]');
     let trashedHackIds = JSON.parse(localStorage.getItem('garv_trashed_hack_ids') || '[]');
+    let trashedConfIds = JSON.parse(localStorage.getItem('garv_trashed_conf_ids') || '[]');
     let userStatus = JSON.parse(localStorage.getItem('garv_job_status') || '{}');
     let currentActiveJobId = null;
 
@@ -2914,12 +3007,13 @@ Databricks moves with that same builder velocity at global scale. I&#39;d love t
 
       const mainHero = document.getElementById('main-ledger-hero');
       if (mainHero) {
-        mainHero.style.display = (pageId === 'hackathons' || pageId === 'trash' || pageId === 'xradar') ? 'none' : 'block';
+        mainHero.style.display = (pageId === 'hackathons' || pageId === 'conferences' || pageId === 'trash' || pageId === 'xradar') ? 'none' : 'block';
       }
 
       if (pageId === 'pipeline') renderKanban();
       if (pageId === 'studio') generateStudioPitches();
       if (pageId === 'hackathons') renderHackathons();
+      if (pageId === 'conferences') renderConferences();
       if (pageId === 'xradar') renderXRadar();
       if (pageId === 'trash') renderTrashCompartment();
       try {
@@ -2936,6 +3030,9 @@ Databricks moves with that same builder velocity at global scale. I&#39;d love t
       if (window.RADAR_HACKATHONS_DATA && window.RADAR_HACKATHONS_DATA.length > 0) {
         allHackathons = window.RADAR_HACKATHONS_DATA;
       }
+      if (window.RADAR_CONFERENCES_DATA && window.RADAR_CONFERENCES_DATA.length > 0) {
+        allConferences = window.RADAR_CONFERENCES_DATA;
+      }
       if (window.RADAR_X_DATA && window.RADAR_X_DATA.length > 0) {
         allXSignals = window.RADAR_X_DATA;
       }
@@ -2944,12 +3041,13 @@ Databricks moves with that same builder velocity at global scale. I&#39;d love t
       }
       renderRadar();
       renderHackathons();
+      renderConferences();
       renderXRadar();
       startCountdownTicker();
       updateLedgerMetrics();
 
       const hash = window.location.hash.replace('#view-', '').replace('#', '');
-      if (hash && ['radar', 'pipeline', 'studio', 'hackathons', 'xradar', 'dna', 'trash'].includes(hash)) {
+      if (hash && ['radar', 'pipeline', 'studio', 'hackathons', 'conferences', 'xradar', 'dna', 'trash'].includes(hash)) {
         navigateLedger(hash);
       }
     }
@@ -2984,13 +3082,16 @@ Databricks moves with that same builder velocity at global scale. I&#39;d love t
       if (dockPipeline) dockPipeline.innerText = pipelineCount;
       const dockHack = document.getElementById('dock-count-hackathons');
       if (dockHack) dockHack.innerText = hackCount;
+      const activeConfs = allConferences.filter(c => !trashedConfIds.includes(c.id) && (!c.deadline_iso || (new Date(c.deadline_iso).getTime() - Date.now()) > minLeadMs));
+      const dockConf = document.getElementById('dock-count-conferences');
+      if (dockConf) dockConf.innerText = activeConfs.length;
       const dockXRadar = document.getElementById('dock-count-xradar');
       if (dockXRadar) {
         const activeXCount = allXSignals.filter(x => !trashedXIds.includes(x.id)).length;
         dockXRadar.innerText = activeXCount;
       }
       const dockTrash = document.getElementById('dock-count-trash');
-      if (dockTrash) dockTrash.innerText = trashedCount + trashedHackIds.length;
+      if (dockTrash) dockTrash.innerText = trashedCount + trashedHackIds.length + trashedConfIds.length;
 
       const untrackedJobs = allJobs.filter(j => (!userStatus[j.id] || userStatus[j.id] === 'untracked') && isValidIndiaJob(j));
       const intlCount = untrackedJobs.filter(j => !isJobIndia(j)).length;
@@ -4228,6 +4329,320 @@ Task:
     });
 
     // ==========================================================================
+    // FULLY FUNDED CONFERENCES & SUMMITS ENGINE
+    // ==========================================================================
+    function renderConferences() {
+      const searchVal = (document.getElementById('conference-search-input')?.value || '').toLowerCase().trim();
+      const minLeadMs = 24 * 3600 * 1000;
+
+      const openPool = allConferences.filter(c =>
+        !trashedConfIds.includes(c.id) &&
+        (!c.deadline_iso || (new Date(c.deadline_iso).getTime() - Date.now()) > minLeadMs)
+      );
+
+      let filtered = openPool.filter(c => {
+        const fb = c.funding_breakdown || {};
+        const matchSearch = !searchVal ||
+          (c.title || '').toLowerCase().includes(searchVal) ||
+          (c.organizer || '').toLowerCase().includes(searchVal) ||
+          (c.location || '').toLowerCase().includes(searchVal) ||
+          (c.country || '').toLowerCase().includes(searchVal) ||
+          (c.brief || '').toLowerCase().includes(searchVal) ||
+          (c.funding_badge || '').toLowerCase().includes(searchVal) ||
+          (c.eligibility || '').toLowerCase().includes(searchVal) ||
+          (fb.flights || '').toLowerCase().includes(searchVal) ||
+          (fb.visa || '').toLowerCase().includes(searchVal) ||
+          (c.tags && c.tags.some(t => t.toLowerCase().includes(searchVal)));
+
+        const matchRegion = currentConfRegion === 'all' || c.region === currentConfRegion;
+        const matchField = currentConfField === 'all' || c.field === currentConfField;
+
+        return matchSearch && matchRegion && matchField;
+      });
+
+      filtered.sort((a, b) => {
+        if (currentConfSort === 'fit') {
+          return (b.fit_score || 0) - (a.fit_score || 0) ||
+            ((new Date(a.deadline_iso).getTime() || 9999999999999) - (new Date(b.deadline_iso).getTime() || 9999999999999));
+        }
+        const tA = new Date(a.deadline_iso).getTime() || 9999999999999;
+        const tB = new Date(b.deadline_iso).getTime() || 9999999999999;
+        return tA - tB || ((b.fit_score || 0) - (a.fit_score || 0));
+      });
+
+      // Update Conferences metrics
+      const statTotal = document.getElementById('conf-stat-total');
+      if (statTotal) statTotal.innerText = filtered.length;
+      const statAbroad = document.getElementById('conf-stat-abroad');
+      if (statAbroad) statAbroad.innerText = filtered.filter(c => c.region === 'abroad').length;
+      const statIndia = document.getElementById('conf-stat-india');
+      if (statIndia) statIndia.innerText = filtered.filter(c => c.region === 'india').length;
+      const statUrgent = document.getElementById('conf-stat-urgent');
+      if (statUrgent) {
+        const urgentCnt = filtered.filter(c => {
+          const diff = new Date(c.deadline_iso).getTime() - Date.now();
+          return diff > 0 && diff <= 14 * 24 * 3600 * 1000;
+        }).length;
+        statUrgent.innerText = urgentCnt;
+      }
+
+      const grid = document.getElementById('conferences-catalog-grid');
+      if (!grid) return;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px;">
+            <div style="font-size: 32px; margin-bottom: 12px;">🌍</div>
+            <h3 style="font-size: 16px; font-weight: 500; color: #fff; margin-bottom: 6px;">No conferences match your filters</h3>
+            <p style="color: var(--text-dim); font-size: 13px;">Try switching Region or Field back to All.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const cd = getCountdownData(c.deadline_iso);
+        let urgencyClass = '';
+        if (cd.closed) urgencyClass = 'closed';
+        else if (cd.urgent) urgencyClass = 'urgent';
+        else if (cd.soon) urgencyClass = 'soon';
+
+        const fb = c.funding_breakdown || {};
+        const regionBadge = c.region === 'india'
+          ? `<span class="pixel-tag-chip" style="color:#fbbf24; border-color:rgba(251,191,36,0.35); background:rgba(251,191,36,0.1);">🇮🇳 INDIA</span>`
+          : `<span class="pixel-tag-chip" style="color:#60a5fa; border-color:rgba(96,165,250,0.35); background:rgba(96,165,250,0.1);">🌍 ABROAD</span>`;
+
+        return `
+        <div class="card-tray-wrapper hackathon-tray">
+          <div class="hackathon-card">
+            <div class="hackathon-card-body">
+              <!-- Eyebrow Row -->
+              <div class="hackathon-eyebrow-row">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  ${regionBadge}
+                  <div class="company-ats-label">${escapeHtml((c.country || 'GLOBAL').toUpperCase())} // ${escapeHtml((c.organizer || '').toUpperCase())}</div>
+                </div>
+                <div class="hackathon-prize-hero" style="background:rgba(52,211,153,0.12); color:#34d399; border-color:rgba(52,211,153,0.35);">
+                  ✦ ${c.fit_score || 90}% Fit
+                </div>
+              </div>
+
+              <!-- Title -->
+              <h3 class="hackathon-card-title">${escapeHtml(c.title)}</h3>
+
+              <!-- Location & Event Dates Strip -->
+              <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; font-size:12px; color:#d4d4d8; margin-bottom:12px;">
+                <span>📍 <strong style="color:#fff;">${escapeHtml(c.location)}</strong></span>
+                <span style="opacity:0.4;">•</span>
+                <span>🗓️ ${escapeHtml(c.event_dates)}</span>
+              </div>
+
+              <!-- Funding Callout -->
+              <div class="hackathon-prize-callout" style="background:rgba(52,211,153,0.08); border-color:rgba(52,211,153,0.28);">
+                <span class="callout-sparkle" style="color:#34d399;">✦</span>
+                <span class="callout-text" style="color:#a7f3d0;" title="${escapeHtml(c.funding_badge)}">${escapeHtml(c.funding_badge)}</span>
+              </div>
+
+              <!-- Live Ticking Countdown Bar -->
+              <div class="hackathon-countdown-pill ${urgencyClass}" id="conf-timer-${c.id}" data-deadline="${c.deadline_iso}">
+                <div class="timer-digits">
+                  <span>⏳</span>
+                  <span class="time-string">${cd.text}</span>
+                </div>
+                <div class="deadline-note">${cd.closed ? 'Closed' : `Closes ${escapeHtml(c.deadline_display)}`}</div>
+              </div>
+
+              <!-- Brief -->
+              <div class="brief-box">
+                <div class="brief-label">
+                  <span>🌍</span> ABOUT THE CONFERENCE
+                </div>
+                <p class="brief-text">${escapeHtml(c.brief)}</p>
+              </div>
+
+              <!-- Exact Sponsorship & Visa Coverage Breakdown -->
+              <div class="non-cash-perks-box" style="background:rgba(52,211,153,0.05); border-color:rgba(52,211,153,0.2);">
+                <div class="perks-label" style="color:#34d399;">
+                  <span>✈️</span> EXACT SPONSORSHIP COVERAGE
+                </div>
+                <div class="perks-list">
+                  <div class="perk-row">
+                    <span class="perk-bullet" style="color:#34d399;">✈</span>
+                    <span class="perk-text"><strong style="color:#fff;">Flights:</strong> ${escapeHtml(fb.flights || 'Covered')}</span>
+                  </div>
+                  <div class="perk-row">
+                    <span class="perk-bullet" style="color:#34d399;">🏨</span>
+                    <span class="perk-text"><strong style="color:#fff;">Stay:</strong> ${escapeHtml(fb.stay || 'Covered')}</span>
+                  </div>
+                  <div class="perk-row">
+                    <span class="perk-bullet" style="color:#34d399;">🛂</span>
+                    <span class="perk-text"><strong style="color:#fff;">Visa:</strong> ${escapeHtml(fb.visa || 'Visa letter supplied')}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Eligibility Box -->
+              <div class="stack-box">
+                <span class="stack-label" style="color:#fbbf24;">ELIGIBILITY:</span>
+                <span class="stack-content">${escapeHtml(c.eligibility)}</span>
+              </div>
+
+              <!-- Tags Container -->
+              <div class="tags-container" style="margin-bottom:14px;">
+                <span class="vibe-tag" style="color:#34d399; border-color:rgba(52,211,153,0.35);">✓ ${escapeHtml(c.application_fee || 'Free ($0)')}</span>
+                ${(c.tags || []).slice(0, 3).map(t => `<span class="pixel-tag-chip">${escapeHtml(t)}</span>`).join('')}
+              </div>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="hackathon-card-footer" style="gap:6px; flex-wrap:wrap;">
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button class="pill-cta-muted" style="padding:6px 14px; font-size:12px; font-weight:500; border-radius:999px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;" onclick="openConferenceStrategy('${c.id}')">
+                  💡 Application Edge
+                </button>
+                <button class="card-action-btn btn-trash" title="Dismiss conference to Trash" onclick="event.stopPropagation(); trashConference('${c.id}');">
+                  🗑️
+                </button>
+              </div>
+              <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer" class="pill-cta-ink" style="padding:7px 16px; font-size:12px; font-weight:500; border-radius:999px; background:#34d399; color:#052e16; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+                Apply Official ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function openConferenceStrategy(id) {
+      const c = allConferences.find(x => x.id === id);
+      if (!c) return;
+      const fb = c.funding_breakdown || {};
+
+      document.getElementById('strat-platform').innerText = `${(c.country || 'GLOBAL').toUpperCase()} // ${(c.organizer || '').toUpperCase()}`;
+      document.getElementById('strat-title').innerText = c.title;
+      document.getElementById('strat-prize').innerText = `🌍 ${c.location} (${c.event_dates})`;
+      document.getElementById('strat-deadline').innerText = `Deadline: ${c.deadline_display}`;
+      document.getElementById('strat-vibe').innerText = `${c.fit_score || 90}% Profile Fit • ${c.application_fee || 'Free ($0)'}`;
+
+      const perksContainer = document.getElementById('strat-perks-container');
+      const perksList = document.getElementById('strat-perks-list');
+      const coverageItems = [
+        fb.flights ? `Flights: ${fb.flights}` : null,
+        fb.stay ? `Accommodation: ${fb.stay}` : null,
+        fb.visa ? `Visa Support: ${fb.visa}` : null,
+        fb.pass_extras ? `Pass & Extras: ${fb.pass_extras}` : null
+      ].filter(Boolean);
+
+      if (coverageItems.length > 0) {
+        perksList.innerHTML = coverageItems.map(item => `
+          <div style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:#d1fae5;">
+            <span style="color:#34d399; font-size:14px;">✦</span>
+            <span>${escapeHtml(item)}</span>
+          </div>
+        `).join('');
+        perksContainer.style.display = 'block';
+      } else {
+        perksContainer.style.display = 'none';
+      }
+
+      document.getElementById('strat-brief').innerText = c.brief;
+      document.getElementById('strat-playbook').innerText = c.strategy || 'Highlight your IIM Bangalore BBA DBE profile, Baidu Global AI Hackathon 2nd-place win, and hands-on product/operations leadership.';
+      document.getElementById('strat-stack').innerText = c.eligibility;
+
+      const essayPrompt = `Help me write a natural, non-AI-sounding scholarship / delegate application essay for '${c.title}' organized by ${c.organizer} (${c.location}, ${c.event_dates}).
+
+My verified background (Garv Gupta):
+- Undergraduate BBA DBE student at IIM Bangalore (based in India)
+- 2nd Place solo winner at Baidu Global AI Hackathon ($6,500 prize among 8,424 participants)
+- Operations & growth execution experience plus hands-on AI workflow/product prototyping (SlotSaver AI MVP)
+- Seeking financial aid / travel sponsorship as a self-funded undergraduate student
+
+Conference Focus:
+${c.brief}
+
+Winning Strategy Angle:
+${c.strategy}
+
+Rules: Keep it specific, humble, grounded in real results, zero corporate buzzwords, zero em dashes, and strictly within the form's word limit.`;
+
+      document.getElementById('strat-prompt').innerText = essayPrompt;
+      document.getElementById('strat-link').href = c.url;
+      document.getElementById('strategy-overlay').classList.add('open');
+    }
+
+    function trashConference(confId) {
+      if (!trashedConfIds.includes(confId)) {
+        trashedConfIds.push(confId);
+        localStorage.setItem('garv_trashed_conf_ids', JSON.stringify(trashedConfIds));
+      }
+      const cObj = allConferences.find(c => c.id === confId);
+      if (cObj) {
+        let trashedConfRecords = JSON.parse(localStorage.getItem('garv_trashed_conf_records') || '{}');
+        trashedConfRecords[confId] = {
+          ...cObj,
+          item_type: 'conference',
+          trashed_at: new Date().toISOString()
+        };
+        localStorage.setItem('garv_trashed_conf_records', JSON.stringify(trashedConfRecords));
+      }
+      renderConferences();
+      updateLedgerMetrics();
+      if (document.getElementById('view-trash')?.classList.contains('active')) {
+        renderTrashCompartment();
+      }
+      showToast('🗑️ Conference moved to Trash');
+    }
+
+    function restoreConference(confId) {
+      trashedConfIds = trashedConfIds.filter(id => id !== confId);
+      localStorage.setItem('garv_trashed_conf_ids', JSON.stringify(trashedConfIds));
+      let trashedConfRecords = JSON.parse(localStorage.getItem('garv_trashed_conf_records') || '{}');
+      delete trashedConfRecords[confId];
+      localStorage.setItem('garv_trashed_conf_records', JSON.stringify(trashedConfRecords));
+      renderConferences();
+      updateLedgerMetrics();
+      renderTrashCompartment();
+      showToast('↩️ Restored conference to Conferences tab');
+    }
+
+    // Conference Event Listeners
+    document.getElementById('conference-search-input')?.addEventListener('input', renderConferences);
+
+    document.querySelectorAll('#conference-sorting .pill-filter').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = e.target.closest('.pill-filter');
+        if (!target) return;
+        document.querySelectorAll('#conference-sorting .pill-filter').forEach(b => b.classList.remove('active'));
+        target.classList.add('active');
+        currentConfSort = target.dataset.csort;
+        renderConferences();
+      });
+    });
+
+    document.querySelectorAll('#conference-regions .pill-filter').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = e.target.closest('.pill-filter');
+        if (!target) return;
+        document.querySelectorAll('#conference-regions .pill-filter').forEach(b => b.classList.remove('active'));
+        target.classList.add('active');
+        currentConfRegion = target.dataset.cregion;
+        renderConferences();
+      });
+    });
+
+    document.querySelectorAll('#conference-fields .pill-filter').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = e.target.closest('.pill-filter');
+        if (!target) return;
+        document.querySelectorAll('#conference-fields .pill-filter').forEach(b => b.classList.remove('active'));
+        target.classList.add('active');
+        currentConfField = target.dataset.cfield;
+        renderConferences();
+      });
+    });
+
+    // ==========================================================================
     // X INTELLIGENCE RADAR ENGINE (FULL-HYBRID $0 SIGNAL FEED)
     // ==========================================================================
     function formatRelativeAge(tsSec) {
@@ -4548,6 +4963,7 @@ Task:
 
       let trashedRecords = JSON.parse(localStorage.getItem('garv_trashed_records') || '{}');
       let trashedHackRecords = JSON.parse(localStorage.getItem('garv_trashed_hack_records') || '{}');
+      let trashedConfRecords = JSON.parse(localStorage.getItem('garv_trashed_conf_records') || '{}');
 
       // Merge any jobs in allJobs marked as trashed in userStatus
       allJobs.forEach(j => {
@@ -4571,9 +4987,21 @@ Task:
         }
       });
 
+      // Merge any conferences in allConferences marked in trashedConfIds
+      allConferences.forEach(c => {
+        if (trashedConfIds.includes(c.id) && !trashedConfRecords[c.id]) {
+          trashedConfRecords[c.id] = {
+            ...c,
+            item_type: 'conference',
+            trashed_at: new Date().toISOString()
+          };
+        }
+      });
+
       const allTrashedJobs = Object.values(trashedRecords);
       const allTrashedHacks = Object.values(trashedHackRecords);
-      const allTrashed = [...allTrashedHacks, ...allTrashedJobs];
+      const allTrashedConfs = Object.values(trashedConfRecords);
+      const allTrashed = [...allTrashedConfs, ...allTrashedHacks, ...allTrashedJobs];
 
       // Analyze detected patterns across trashed jobs
       const detectedPatterns = new CounterMap();
@@ -4647,6 +5075,47 @@ Task:
       }
 
       trashedContainer.innerHTML = filtered.map(j => {
+        if (j.item_type === 'conference') {
+          return `
+            <div class="card-tray-wrapper" style="opacity: 0.88; transition: opacity 0.2s;" onmouseenter="this.style.opacity='1'" onmouseleave="this.style.opacity='0.88'">
+              <div class="ledger-card" style="border: 1px solid rgba(52,211,153,0.22);">
+                <div>
+                  <div class="card-header-row">
+                    <div class="company-logo-well" style="border:1px solid rgba(52,211,153,0.25);">🌍</div>
+                    <div class="company-meta-col">
+                      <div class="company-name-text">${escapeHtml(j.organizer || 'Sponsor')}</div>
+                      <div class="company-source-chip">${escapeHtml(j.location || 'Conference')}</div>
+                    </div>
+                    <div class="card-badges-right">
+                      <span class="score-chip" style="background:rgba(244,63,94,0.12); color:#fb7185; border:1px solid rgba(244,63,94,0.3);">
+                        🚫 TRASHED CONFERENCE
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="card-role-title" style="color:var(--text-primary);">${escapeHtml(j.title || 'Conference')}</div>
+
+                  <div class="tags-container">
+                    <span class="pixel-tag-chip">🗓️ ${escapeHtml(j.event_dates || '2027')}</span>
+                    <span class="pixel-tag-chip">⏳ ${escapeHtml(j.deadline_display || 'Deadline')}</span>
+                  </div>
+                </div>
+
+                <div class="card-hairline-footer">
+                  <div class="card-footer-actions">
+                    <button class="card-action-btn" title="Restore to Conferences tab" onclick="event.stopPropagation(); restoreConference('${j.id}');">
+                      ↩️ Restore to Conferences
+                    </button>
+                  </div>
+                  <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener noreferrer" class="pill-cta-ink" onclick="event.stopPropagation()" style="background:#262626; color:#fff; border:1px solid rgba(255,255,255,0.1);">
+                    View Page ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
         if (j.item_type === 'hackathon') {
           return `
             <div class="card-tray-wrapper" style="opacity: 0.88; transition: opacity 0.2s;" onmouseenter="this.style.opacity='1'" onmouseleave="this.style.opacity='0.88'">
@@ -4779,7 +5248,8 @@ Task:
     function restoreAllTrashed() {
       let trashedIds = Object.keys(userStatus).filter(id => userStatus[id] === 'trashed');
       const trashedHackCount = trashedHackIds.length;
-      if (trashedIds.length === 0 && trashedHackCount === 0) {
+      const trashedConfCount = trashedConfIds.length;
+      if (trashedIds.length === 0 && trashedHackCount === 0 && trashedConfCount === 0) {
         showToast("Trash compartment is already empty");
         return;
       }
@@ -4793,11 +5263,16 @@ Task:
       localStorage.setItem('garv_trashed_hack_ids', '[]');
       localStorage.removeItem('garv_trashed_hack_records');
 
+      trashedConfIds = [];
+      localStorage.setItem('garv_trashed_conf_ids', '[]');
+      localStorage.removeItem('garv_trashed_conf_records');
+
       updateLedgerMetrics();
       renderRadar();
       renderHackathons();
+      renderConferences();
       renderTrashCompartment();
-      showToast(`↩️ Restored ${trashedIds.length + trashedHackCount} listings back to Radar & Hackathons`);
+      showToast(`↩️ Restored ${trashedIds.length + trashedHackCount + trashedConfCount} listings back to Radar, Hackathons & Conferences`);
     }
 
     document.getElementById('trash-search-input')?.addEventListener('input', renderTrashCompartment);
