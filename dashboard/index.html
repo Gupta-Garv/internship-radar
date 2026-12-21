@@ -2354,6 +2354,17 @@ Databricks moves with that same builder velocity at global scale. I&#39;d love t
             <button class="pill-filter" data-prize-type="cash">💰 Pure Cash ($5k+)</button>
           </div>
 
+          <!-- Track / Skill Category Filter -->
+          <div class="filter-group" id="hackathon-tracks">
+            <span class="filter-eyebrow" style="min-width:76px; display:inline-block;">Track:</span>
+            <button class="pill-filter active" data-track="all">All Tracks</button>
+            <button class="pill-filter" data-track="design_creative">🎨 Design &amp; AI Creative</button>
+            <button class="pill-filter" data-track="games">🎮 Games &amp; Interactive</button>
+            <button class="pill-filter" data-track="vibe_coding">⚡ Vibe Coding</button>
+            <button class="pill-filter" data-track="prompting">🧠 Prompt &amp; Red-Team</button>
+            <button class="pill-filter" data-track="product_pitch">🚀 Product, GTM &amp; Pitch</button>
+          </div>
+
           <!-- Platform Controls -->
           <div class="filter-group" id="hackathon-platforms">
             <span class="filter-eyebrow" style="min-width:76px; display:inline-block;">Platform:</span>
@@ -2789,6 +2800,7 @@ Databricks moves with that same builder velocity at global scale. I&#39;d love t
     let xRadarMeta = null;
     let currentRadarMarket = 'international';
     let currentHackSort = 'urgent';
+    let currentHackTrack = 'all';
     let currentHackPlatform = 'all';
     let currentHackPrizeType = 'all';
     let currentXCat = 'all';
@@ -3894,6 +3906,11 @@ STRICT HUMAN OPERATOR VOICE RULES (IMMUTABLE):
           matchPrize = h.prize_type === 'cash';
         }
 
+        let matchTrack = true;
+        if (currentHackTrack !== 'all') {
+          matchTrack = (h.track || 'vibe_coding') === currentHackTrack;
+        }
+
         let matchPlatform = true;
         const pLow = (h.platform || '').toLowerCase();
         const oLow = (h.organizer || '').toLowerCase();
@@ -3910,7 +3927,7 @@ STRICT HUMAN OPERATOR VOICE RULES (IMMUTABLE):
             (h.tags && h.tags.some(t => t.toLowerCase().includes('web3')));
         }
 
-        return matchSearch && matchPlatform && matchPrize;
+        return matchSearch && matchTrack && matchPlatform && matchPrize;
       });
 
       filtered.sort((a, b) => {
@@ -4184,6 +4201,17 @@ Task:
         document.querySelectorAll('#hackathon-prize-types .pill-filter').forEach(b => b.classList.remove('active'));
         target.classList.add('active');
         currentHackPrizeType = target.dataset.prizeType;
+        renderHackathons();
+      });
+    });
+
+    document.querySelectorAll('#hackathon-tracks .pill-filter').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = e.target.closest('.pill-filter');
+        if (!target) return;
+        document.querySelectorAll('#hackathon-tracks .pill-filter').forEach(b => b.classList.remove('active'));
+        target.classList.add('active');
+        currentHackTrack = target.dataset.track;
         renderHackathons();
       });
     });
