@@ -27310,5 +27310,11 @@
     "company": "Business Operations Intern",
     "title": "Business Operations Intern",
     "score": 97
+  },
+  "e00167fd5b275a60fb53343e06033833": {
+    "first_seen": "2027-01-02T04:30:14.333746",
+    "company": "Stripe",
+    "title": "Design Intern",
+    "score": 92
   }
 }
